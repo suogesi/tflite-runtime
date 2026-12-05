@@ -5,10 +5,12 @@ set(CMAKE_C_STANDARD 11)
 
 add_executable(runtime)
 target_include_directories(runtime PRIVATE
-  "src"
+    "src"
 )
 target_sources(runtime PRIVATE
-  "src/main.c"
-  "src/type.c"
-  "src/utils.c"
+    "src/interpret.c"
+    "src/main.c"
+    "src/type.c"
+    "src/utils.c"
+    "src/visit.c"
 )

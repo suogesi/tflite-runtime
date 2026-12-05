@@ -1,0 +1,27 @@
+#ifndef TYPE_H
+#define TYPE_H
+
+#include <stddef.h>
+
+typedef enum type {
+  I8,
+  I32,
+  U32,
+  U64,
+  BOOL,
+  I64S,
+  BOOLS,
+  ARRAY_I32,
+  ARRAY_U8,
+  ARRAY_F32,
+  TABLE,
+  TABLES,
+  STRING,
+  UNION_BUILTIN_OPTIONS,
+  UNION_BUILTIN_OPTIONS2,
+  UNION_QUANTIZATION_DETAILS,
+} type_t;
+
+size_t size_of(type_t type);
+
+#endif /* TYPE_H */

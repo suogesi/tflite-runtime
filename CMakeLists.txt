@@ -6,5 +6,6 @@ set(CMAKE_C_STANDARD 11)
 add_executable(runtime)
 target_sources(runtime PRIVATE
     "src/main.c"
+    "src/type.c"
     "src/utils.c"
 )

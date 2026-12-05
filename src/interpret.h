@@ -1,6 +1,7 @@
 #ifndef INTERPRET_H
 #define INTERPRET_H
 
+#include "array.h"
 #include "vector.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -14,5 +15,6 @@ uint16_t as_u16(const uint8_t model[], size_t offset);
 uint32_t as_u32(const uint8_t model[], size_t offset);
 uint64_t as_u64(const uint8_t model[], size_t offset);
 vector_t as_vector(const uint8_t model[], size_t offset);
+array_i32_t as_array_i32(const uint8_t model[], size_t offset);
 
 #endif /* INTERPRET_H */

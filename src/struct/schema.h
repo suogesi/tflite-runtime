@@ -3,43 +3,43 @@
 
 #include "field.h"
 
-const field_t version = {
+const field_t schema_version = {
     .type = U32,
     .offset = 0,
 };
-const field_t operator_codes = {
+const field_t schema_operator_codes = {
     .type = TABLES,
     .offset = 1,
 };
-const field_t subgraphs = {
+const field_t schema_subgraphs = {
     .type = TABLES,
     .offset = 2,
 };
-const field_t description = {
+const field_t schema_description = {
     .type = STRING,
     .offset = 3,
 };
-const field_t buffers = {
+const field_t schema_buffers = {
     .type = TABLES,
     .offset = 4,
 };
-const field_t metadata_buffer = {
+const field_t schema_metadata_buffer = {
     .type = ARRAY_I32,
     .offset = 5,
 };
-const field_t metadata = {
+const field_t schema_metadata = {
     .type = TABLES,
     .offset = 6,
 };
-const field_t signature_defs = {
+const field_t schema_signature_defs = {
     .type = TABLES,
     .offset = 7,
 };
-const field_t external_buffer_groups = {
+const field_t schema_external_buffer_groups = {
     .type = TABLES,
     .offset = 8,
 };
-const field_t external_buffers = {
+const field_t schema_external_buffers = {
     .type = TABLES,
     .offset = 9,
 };

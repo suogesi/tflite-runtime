@@ -45,3 +45,14 @@ vector_t as_vector(const uint8_t model[], size_t offset) {
       .location = buffer_location,
   };
 }
+
+array_i32_t as_array_i32(const uint8_t model[], size_t offset) {
+  size_t vector_offset = parse_i32(model, offset);
+  size_t vector_location = offset + vector_offset;
+  size_t len = parse_i32(model, vector_location);
+  size_t buffer_location = vector_location + 4;
+  return (array_i32_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}

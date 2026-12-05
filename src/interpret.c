@@ -34,3 +34,14 @@ uint32_t as_u32(const uint8_t model[], size_t offset) {
 uint64_t as_u64(const uint8_t model[], size_t offset) {
   return parse_u64(model, offset);
 }
+
+vector_t as_vector(const uint8_t model[], size_t offset) {
+  size_t vector_offset = parse_i32(model, offset);
+  size_t vector_location = offset + vector_offset;
+  size_t len = parse_i32(model, vector_location);
+  size_t buffer_location = vector_location + 4;
+  return (vector_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}

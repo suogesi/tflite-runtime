@@ -7,11 +7,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-size_t visit_i8(const uint8_t model[], table_t table, field_t field);
-size_t visit_i32(const uint8_t model[], table_t table, field_t field);
-size_t visit_u32(const uint8_t model[], table_t table, field_t field);
-size_t visit_u64(const uint8_t model[], table_t table, field_t field);
-size_t visit_bool(const uint8_t model[], table_t table, field_t field);
+int8_t visit_i8(const uint8_t model[], table_t table, field_t field);
+int32_t visit_i32(const uint8_t model[], table_t table, field_t field);
+uint32_t visit_u32(const uint8_t model[], table_t table, field_t field);
+uint64_t visit_u64(const uint8_t model[], table_t table, field_t field);
+bool visit_bool(const uint8_t model[], table_t table, field_t field);
 array_i32_t visit_array_i32(const uint8_t model[], table_t table,
                             field_t field);
 array_i64_t visit_array_i64(const uint8_t model[], table_t table,

@@ -26,7 +26,7 @@ static size_t visit(const uint8_t model[], table_t table, field_t field);
 static union_value_t visit_union(const uint8_t model[], table_t table,
                                  field_t field);
 
-size_t visit_i8(const uint8_t model[], table_t table, field_t field) {
+int8_t visit_i8(const uint8_t model[], table_t table, field_t field) {
   if (field.type != I8) {
     log_fatal("visit unexpected %d type field!", field.type);
     abort();
@@ -35,7 +35,7 @@ size_t visit_i8(const uint8_t model[], table_t table, field_t field) {
   return parse_i8(model, location);
 }
 
-size_t visit_i32(const uint8_t model[], table_t table, field_t field) {
+int32_t visit_i32(const uint8_t model[], table_t table, field_t field) {
   if (field.type != I32) {
     log_fatal("visit unexpected %d type field!", field.type);
     abort();
@@ -44,7 +44,7 @@ size_t visit_i32(const uint8_t model[], table_t table, field_t field) {
   return parse_i32(model, location);
 }
 
-size_t visit_u32(const uint8_t model[], table_t table, field_t field) {
+uint32_t visit_u32(const uint8_t model[], table_t table, field_t field) {
   if (field.type != U32) {
     log_fatal("visit unexpected %d type field!", field.type);
     abort();
@@ -53,7 +53,7 @@ size_t visit_u32(const uint8_t model[], table_t table, field_t field) {
   return parse_u32(model, location);
 }
 
-size_t visit_u64(const uint8_t model[], table_t table, field_t field) {
+uint64_t visit_u64(const uint8_t model[], table_t table, field_t field) {
   if (field.type != U64) {
     log_fatal("visit unexpected %d type field!", field.type);
     abort();
@@ -62,7 +62,7 @@ size_t visit_u64(const uint8_t model[], table_t table, field_t field) {
   return parse_u64(model, location);
 }
 
-size_t visit_bool(const uint8_t model[], table_t table, field_t field) {
+bool visit_bool(const uint8_t model[], table_t table, field_t field) {
   if (field.type != BOOL) {
     log_fatal("visit unexpected %d type field!", field.type);
     abort();

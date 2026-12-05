@@ -9,6 +9,6 @@ typedef struct vector {
   size_t location;
 } vector_t;
 
-size_t vector_index(uint8_t model[], vector_t vector, size_t i);
+size_t vector_index(const uint8_t model[], vector_t vector, size_t i);
 
 #endif /* VECTOR_H */

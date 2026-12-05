@@ -8,7 +8,7 @@
 
 static const size_t offset_size = 4;
 
-size_t vector_index(uint8_t model[], vector_t vector, size_t i) {
+size_t vector_index(const uint8_t model[], vector_t vector, size_t i) {
   if (i >= vector.len) {
     log_fatal("index out of bound!");
     abort();

@@ -37,10 +37,10 @@ uint64_t as_u64(const uint8_t model[], size_t offset) {
 }
 
 tables_t as_tables(const uint8_t model[], size_t offset) {
-  size_t vector_offset = parse_i32(model, offset);
-  size_t vector_location = offset + vector_offset;
-  size_t len = parse_i32(model, vector_location);
-  size_t buffer_location = vector_location + 4;
+  size_t array_offset = parse_i32(model, offset);
+  size_t array_location = offset + array_offset;
+  size_t len = parse_i32(model, array_location);
+  size_t buffer_location = array_location + 4;
   return (tables_t){
       .len = len,
       .location = buffer_location,
@@ -48,11 +48,55 @@ tables_t as_tables(const uint8_t model[], size_t offset) {
 }
 
 array_i32_t as_array_i32(const uint8_t model[], size_t offset) {
-  size_t vector_offset = parse_i32(model, offset);
-  size_t vector_location = offset + vector_offset;
-  size_t len = parse_i32(model, vector_location);
-  size_t buffer_location = vector_location + 4;
+  size_t array_offset = parse_i32(model, offset);
+  size_t array_location = offset + array_offset;
+  size_t len = parse_i32(model, array_location);
+  size_t buffer_location = array_location + 4;
   return (array_i32_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}
+
+array_i64_t as_array_i64(const uint8_t model[], size_t offset) {
+  size_t array_offset = parse_i32(model, offset);
+  size_t array_location = offset + array_offset;
+  size_t len = parse_i32(model, array_location);
+  size_t buffer_location = array_location + 4;
+  return (array_i64_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}
+
+array_u8_t as_array_u8(const uint8_t model[], size_t offset) {
+  size_t array_offset = parse_i32(model, offset);
+  size_t array_location = offset + array_offset;
+  size_t len = parse_i32(model, array_location);
+  size_t buffer_location = array_location + 4;
+  return (array_u8_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}
+
+array_bool_t as_array_bool(const uint8_t model[], size_t offset) {
+  size_t array_offset = parse_i32(model, offset);
+  size_t array_location = offset + array_offset;
+  size_t len = parse_i32(model, array_location);
+  size_t buffer_location = array_location + 4;
+  return (array_bool_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}
+
+array_f32_t as_array_f32(const uint8_t model[], size_t offset) {
+  size_t array_offset = parse_i32(model, offset);
+  size_t array_location = offset + array_offset;
+  size_t len = parse_i32(model, array_location);
+  size_t buffer_location = array_location + 4;
+  return (array_f32_t){
       .len = len,
       .location = buffer_location,
   };

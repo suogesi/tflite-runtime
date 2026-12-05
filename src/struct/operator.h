@@ -28,7 +28,7 @@ const field_t operator_custom_options_format = {
     .offset = 6,
 };
 const field_t operator_mutating_variable_inputs = {
-    .type = BOOLS,
+    .type = ARRAY_BOOL,
     .offset = 7,
 };
 const field_t operator_intermediates = {

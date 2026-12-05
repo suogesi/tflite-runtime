@@ -20,10 +20,10 @@ bool is_union(type_t type) {
   case U32:
   case U64:
   case BOOL:
-  case I64S:
-  case BOOLS:
   case ARRAY_I32:
+  case ARRAY_I64:
   case ARRAY_U8:
+  case ARRAY_BOOL:
   case ARRAY_F32:
   case TABLE:
   case TABLES:

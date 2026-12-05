@@ -16,7 +16,7 @@ const field_t quantization_scale = {
     .offset = 2,
 };
 const field_t quantization_zero_point = {
-    .type = I64S,
+    .type = ARRAY_I64,
     .offset = 3,
 };
 const field_t quantization_details = {

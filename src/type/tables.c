@@ -1,5 +1,6 @@
 #include "tables.h"
 #include "log.h"
+#include "table.h"
 #include "utils.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -8,7 +9,7 @@
 
 static const size_t offset_size = 4;
 
-size_t tables_index(const uint8_t model[], tables_t tables, size_t i) {
+table_t tables_index(const uint8_t model[], tables_t tables, size_t i) {
   if (i >= tables.len) {
     log_fatal("index out of bound!");
     abort();

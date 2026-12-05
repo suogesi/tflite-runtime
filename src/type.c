@@ -1,10 +1,19 @@
 #include "type.h"
 #include "log.h"
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 size_t size_of(type_t type) {
+  if (is_union(type)) {
+    return 2;
+  } else {
+    return 1;
+  }
+}
+
+bool is_union(type_t type) {
   switch (type) {
   case I8:
   case I32:
@@ -19,11 +28,11 @@ size_t size_of(type_t type) {
   case TABLE:
   case TABLES:
   case STRING:
-    return 1;
+    return false;
   case UNION_BUILTIN_OPTIONS:
   case UNION_BUILTIN_OPTIONS2:
   case UNION_QUANTIZATION_DETAILS:
-    return 2;
+    return true;
   default:
     log_fatal("switch for enum is not exausted!");
     abort();

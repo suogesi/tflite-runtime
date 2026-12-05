@@ -1,6 +1,7 @@
 #ifndef TYPE_H
 #define TYPE_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 typedef enum type {
@@ -23,5 +24,6 @@ typedef enum type {
 } type_t;
 
 size_t size_of(type_t type);
+bool is_union(type_t type);
 
 #endif /* TYPE_H */

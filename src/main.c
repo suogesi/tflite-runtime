@@ -4,9 +4,9 @@
 #include "model.h"
 #include "schema.h"
 #include "subgraph.h"
+#include "tables.h"
 #include "tensor.h"
 #include "utils.h"
-#include "vector.h"
 #include "visit.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -18,12 +18,12 @@ int main(void) {
   size_t schema_location = parse_i32(model, 0);
 
   size_t subgraphs_location = visit(model, schema_location, schema_subgraphs);
-  vector_t subgraphs = as_vector(model, subgraphs_location);
-  size_t subgraph = vector_index(model, subgraphs, 0);
+  tables_t subgraphs = as_tables(model, subgraphs_location);
+  size_t subgraph = tables_index(model, subgraphs, 0);
 
   size_t tensors_location = visit(model, subgraph, subgraph_tensors);
-  vector_t tensors = as_vector(model, tensors_location);
-  size_t tensor = vector_index(model, tensors, 0);
+  tables_t tensors = as_tables(model, tensors_location);
+  size_t tensor = tables_index(model, tensors, 0);
 
   size_t shape_location = visit(model, tensor, tensor_shape);
   array_i32_t shape = as_array_i32(model, shape_location);

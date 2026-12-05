@@ -1,5 +1,4 @@
 #include "array.h"
-#include "interpret.h"
 #include "log.h"
 #include "model.h"
 #include "schema.h"
@@ -11,27 +10,35 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 int main(void) {
   void *tensor_buffers[4] = {0};
 
-  size_t schema_location = parse_i32(model, 0);
-
-  size_t subgraphs_location = visit(model, schema_location, schema_subgraphs);
-  tables_t subgraphs = as_tables(model, subgraphs_location);
+  size_t schema = parse_i32(model, 0);
+  tables_t subgraphs = visit_tables(model, schema, schema_subgraphs);
+  if (subgraphs.len != 1) {
+    log_fatal("in this demo only simple graph supported!");
+    abort();
+  }
   size_t subgraph = tables_index(model, subgraphs, 0);
 
-  size_t tensors_location = visit(model, subgraph, subgraph_tensors);
-  tables_t tensors = as_tables(model, tensors_location);
-  size_t tensor = tables_index(model, tensors, 0);
+  tables_t tensors = visit_tables(model, subgraph, subgraph_tensors);
+  if (tensors.len != 4) {
+    log_fatal("in this demo there should be 4 tensors!");
+    abort();
+  }
+  for (size_t i = 0; i < tensors.len; i++) {
+    size_t tensor = tables_index(model, tensors, i);
+    uint32_t buffer = visit_u32(model, tensor, tensor_buffer);
+    log_info("schema.subgraphs[0].tensors[%zu].buffer = %d", i, buffer);
 
-  size_t shape_location = visit(model, tensor, tensor_shape);
-  array_i32_t shape = as_array_i32(model, shape_location);
-
-  log_info("schema.subgraphs[0].tensors[0].shape[0] = %d",
-           array_i32_index(model, shape, 0));
-  log_info("schema.subgraphs[0].tensors[0].shape[1] = %d",
-           array_i32_index(model, shape, 1));
+    array_i32_t shape = visit_array_i32(model, tensor, tensor_shape);
+    for (size_t j = 0; j < shape.len; j++) {
+      log_info("schema.subgraphs[0].tensors[%zu].shape[%zu] = %d", i, j,
+               array_i32_index(model, shape, j));
+    }
+  }
 
   return 0;
 }

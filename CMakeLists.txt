@@ -1,0 +1,9 @@
+cmake_minimum_required(VERSION 4.4.1)
+project(runtime)
+
+set(CMAKE_C_STANDARD 11)
+
+add_executable(runtime)
+target_sources(runtime PRIVATE
+    "src/main.c"
+)

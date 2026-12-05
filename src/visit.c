@@ -1,6 +1,8 @@
 #include "visit.h"
+#include "array.h"
 #include "field.h"
 #include "log.h"
+#include "tables.h"
 #include "type.h"
 #include "utils.h"
 #include <stddef.h>
@@ -8,13 +10,174 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+typedef struct union_value {
+  uint8_t type;
+  size_t location;
+} union_value_t;
+
 static const size_t null_offset = 0;
 
 static const size_t vtabel_len_size = 2;   /* 虚表长度大小 */
 static const size_t vtable_limit_size = 2; /* 虚表偏移上限大小 */
 static const size_t offset_size = 2;       /* 虚表偏移大小 */
 
-size_t visit(const uint8_t model[], size_t base, field_t field) {
+static size_t visit(const uint8_t model[], size_t base, field_t field);
+static union_value_t visit_union(const uint8_t model[], size_t base,
+                                 field_t field);
+
+size_t visit_i8(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != I8) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t location = visit(model, base, field);
+  return parse_i8(model, location);
+}
+
+size_t visit_i32(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != I32) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t location = visit(model, base, field);
+  return parse_i32(model, location);
+}
+
+size_t visit_u32(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != U32) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t location = visit(model, base, field);
+  return parse_u32(model, location);
+}
+
+size_t visit_u64(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != U64) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t location = visit(model, base, field);
+  return parse_u64(model, location);
+}
+
+size_t visit_bool(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != BOOL) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t location = visit(model, base, field);
+  return parse_bool(model, location);
+}
+
+array_i32_t visit_array_i32(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != ARRAY_I32) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t offset_location = visit(model, base, field);
+  size_t offset = parse_i32(model, offset_location);
+  size_t location = offset_location + offset;
+  size_t len = parse_i32(model, location);
+  size_t buffer_location = location + 4;
+  return (array_i32_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}
+
+array_i64_t visit_array_i64(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != ARRAY_I64) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t offset_location = visit(model, base, field);
+  size_t offset = parse_i32(model, offset_location);
+  size_t location = offset_location + offset;
+  size_t len = parse_i32(model, location);
+  size_t buffer_location = location + 4;
+  return (array_i64_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}
+
+array_u8_t visit_array_u8(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != ARRAY_U8) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t offset_location = visit(model, base, field);
+  size_t offset = parse_i32(model, offset_location);
+  size_t location = offset_location + offset;
+  size_t len = parse_i32(model, location);
+  size_t buffer_location = location + 4;
+  return (array_u8_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}
+
+array_bool_t visit_array_bool(const uint8_t model[], size_t base,
+                              field_t field) {
+  if (field.type != ARRAY_BOOL) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t offset_location = visit(model, base, field);
+  size_t offset = parse_i32(model, offset_location);
+  size_t location = offset_location + offset;
+  size_t len = parse_i32(model, location);
+  size_t buffer_location = location + 4;
+  return (array_bool_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}
+
+array_f32_t visit_array_f32(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != ARRAY_F32) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t offset_location = visit(model, base, field);
+  size_t offset = parse_i32(model, offset_location);
+  size_t location = offset_location + offset;
+  size_t len = parse_i32(model, location);
+  size_t buffer_location = location + 4;
+  return (array_f32_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}
+
+size_t visit_table(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != TABLE) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t offset_location = visit(model, base, field);
+  size_t offset = parse_i32(model, offset_location);
+  return offset_location + offset;
+}
+
+tables_t visit_tables(const uint8_t model[], size_t base, field_t field) {
+  if (field.type != TABLES) {
+    log_fatal("visit unexpected %d type field!", field.type);
+    abort();
+  }
+  size_t offset_location = visit(model, base, field);
+  size_t offset = parse_i32(model, offset_location);
+  size_t location = offset_location + offset;
+  size_t len = parse_i32(model, location);
+  size_t buffer_location = location + 4;
+  return (tables_t){
+      .len = len,
+      .location = buffer_location,
+  };
+}
+
+static size_t visit(const uint8_t model[], size_t base, field_t field) {
   if (is_union(field.type)) {
     log_fatal("use visit_union for union type!");
     abort();
@@ -34,7 +197,8 @@ size_t visit(const uint8_t model[], size_t base, field_t field) {
   return base + offset;
 }
 
-union_value_t visit_union(const uint8_t model[], size_t base, field_t field) {
+static union_value_t visit_union(const uint8_t model[], size_t base,
+                                 field_t field) {
   if (!is_union(field.type)) {
     log_fatal("use visit for non-union type!");
     abort();

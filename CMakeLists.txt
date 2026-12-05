@@ -12,7 +12,6 @@ target_include_directories(runtime PRIVATE
 target_sources(runtime PRIVATE
     "src/type/array.c"
     "src/type/tables.c"
-    "src/interpret.c"
     "src/main.c"
     "src/type.c"
     "src/utils.c"

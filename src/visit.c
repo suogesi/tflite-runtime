@@ -252,6 +252,9 @@ static size_t visit(const uint8_t model[], table_t table, field_t field) {
   }
 
   size_t offset = parse_i16(model, offset_location);
+  if (offset == 0) {
+    return null_offset;
+  }
   return table + offset;
 }
 

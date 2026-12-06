@@ -796,8 +796,6 @@ void conv_2d_operator(const uint8_t model[], union_t builtin_options,
             log_fatal("activation function not exausted!");
             abort();
           }
-          log_info("output[%zu][%zu][%zu][%zu] = %f", i, j, k, l,
-                   (*output)[i][j][k][l]);
         }
       }
     }

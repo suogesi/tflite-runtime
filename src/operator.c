@@ -672,7 +672,34 @@ static void show_info(const uint8_t model[], const tensor_t *inputs[],
 
 void add_operator(const uint8_t model[], union_t builtin_options,
                   const tensor_t *inputs[], size_t inputs_count,
-                  tensor_t *outputs[], size_t outputs_count) {}
+                  tensor_t *outputs[], size_t outputs_count) {
+  if (builtin_options.type != 11) {
+    log_fatal("bad builtin options!");
+    abort();
+  }
+  /* TODO: 过拟合 */
+  const tensor_t *a_tensor = inputs[0];
+  const tensor_t *b_tensor = inputs[1];
+
+  size_t n = array_i32_index(model, a_tensor->shape, 0);
+  size_t height = array_i32_index(model, a_tensor->shape, 1);
+  size_t width = array_i32_index(model, a_tensor->shape, 2);
+  size_t channle = array_i32_index(model, a_tensor->shape, 3);
+
+  float (*a)[n][height][width][channle] = a_tensor->buffer;
+  float (*b)[n][height][width][channle] = b_tensor->buffer;
+  float (*output)[n][height][width][channle] = outputs[0]->buffer;
+
+  for (size_t i = 0; i < n; i++) {
+    for (size_t j = 0; j < height; j++) {
+      for (size_t k = 0; k < width; k++) {
+        for (size_t l = 0; l < channle; l++) {
+          (*output)[i][j][k][l] = (*a)[i][j][k][l] + (*b)[i][j][k][l];
+        }
+      }
+    }
+  }
+}
 
 void conv_2d_operator(const uint8_t model[], union_t builtin_options,
                       const tensor_t *inputs[], size_t inputs_count,

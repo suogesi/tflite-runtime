@@ -688,12 +688,14 @@ void depthwise_conv_2d_operator(const uint8_t model[], union_t builtin_options,
   int8_t padding =
       visit_i8(model, builtin_options.table, depthwise_conv_2d_padding);
   /* 0: SAME, 1: VAILD */
-  size_t stride_w =
-      visit_i32(model, builtin_options.table, depthwise_conv_2d_stride_w) || 1;
   size_t stride_h =
-      visit_i32(model, builtin_options.table, depthwise_conv_2d_stride_h) || 1;
+      visit_i32(model, builtin_options.table, depthwise_conv_2d_stride_h);
+  size_t stride_w =
+      visit_i32(model, builtin_options.table, depthwise_conv_2d_stride_w);
+  int8_t activation_function =
+      visit_i8(model, builtin_options.table,
+               depthwise_conv_2d_fused_activation_function);
   /* TODO: 不太清楚它们的顺序 */
-  /* TODO: 虽然它们的默认值是 0，但似乎表现为 1，需查明 */
 
   const tensor_t *input_tensor = inputs[0];
   const tensor_t *kernels_tensor = inputs[1];
@@ -711,8 +713,8 @@ void depthwise_conv_2d_operator(const uint8_t model[], union_t builtin_options,
   size_t output_height;
   size_t output_width;
   if (padding == 0) {
-    output_height = height;
-    output_width = width;
+    output_height = (height - 1) / stride_h + 1;
+    output_width = (width - 1) / stride_w + 1;
   } else if (padding == 1) {
     output_height = (height - kernel_size) / stride_h + 1;
     output_width = (width - kernel_size) / stride_w + 1;
@@ -725,10 +727,6 @@ void depthwise_conv_2d_operator(const uint8_t model[], union_t builtin_options,
   float (*output)[n][output_height][output_width][channle] = outputs[0]->buffer;
 
   if (padding == 0) {
-    if (kernel_size % 2 == 0) {
-      log_fatal("only odd kernel size is supported for SAME padding!");
-      abort();
-    }
     for (size_t i = 0; i < n; i++) {
       for (size_t j = 0; j < output_height; j++) {
         for (size_t k = 0; k < output_width; k++) {

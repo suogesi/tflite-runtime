@@ -1,4 +1,3 @@
-
 #include "array.h"
 #include "log.h"
 #include "utils.h"

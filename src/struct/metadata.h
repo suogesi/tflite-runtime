@@ -2,6 +2,7 @@
 #define STRUCT_METADATA_H
 
 #include "field.h"
+#include "type.h"
 
 const field_t metadata_name = {
     .type = STRING,

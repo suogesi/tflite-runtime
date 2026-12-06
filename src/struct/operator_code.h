@@ -2,6 +2,7 @@
 #define STRUCT_OPERATOR_CODE_H
 
 #include "field.h"
+#include "type.h"
 
 const field_t operator_code_deprecated_builtin_code = {
     .type = I8,

@@ -2,6 +2,7 @@
 #define STRUCT_TENSOR_H
 
 #include "field.h"
+#include "type.h"
 
 const field_t tensor_shape = {
     .type = ARRAY_I32,

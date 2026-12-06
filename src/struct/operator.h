@@ -2,6 +2,7 @@
 #define STRUCT_OPERATOR_H
 
 #include "field.h"
+#include "type.h"
 
 const field_t operator_opcode_index = {
     .type = U32,

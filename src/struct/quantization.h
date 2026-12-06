@@ -2,6 +2,7 @@
 #define STRUCT_QUANTIZATION_H
 
 #include "field.h"
+#include "type.h"
 
 const field_t quantization_min = {
     .type = ARRAY_F32,

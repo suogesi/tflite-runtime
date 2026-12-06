@@ -2,6 +2,7 @@
 #define STRUCT_BUFFER_H
 
 #include "field.h"
+#include "type.h"
 
 const field_t buffer_data = {
     .type = ARRAY_U8,

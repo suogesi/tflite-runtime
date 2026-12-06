@@ -2,6 +2,7 @@
 #define STRUCT_SCHEMA_H
 
 #include "field.h"
+#include "type.h"
 
 const field_t schema_version = {
     .type = U32,

@@ -2,6 +2,7 @@
 #define STRUCT_SUBGRAPH_H
 
 #include "field.h"
+#include "type.h"
 
 const field_t subgraph_tensors = {
     .type = TABLES,

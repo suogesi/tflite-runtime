@@ -1,5 +1,5 @@
-#ifndef BUFFER_H
-#define BUFFER_H
+#ifndef STRUCT_BUFFER_H
+#define STRUCT_BUFFER_H
 
 #include "field.h"
 
@@ -16,4 +16,4 @@ const field_t buffer_size = {
     .offset = 2,
 };
 
-#endif /* BUFFER_H */
+#endif /* STRUCT_BUFFER_H */

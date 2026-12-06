@@ -1,5 +1,5 @@
-#ifndef OPERATOR_H
-#define OPERATOR_H
+#ifndef STRUCT_OPERATOR_H
+#define STRUCT_OPERATOR_H
 
 #include "field.h"
 
@@ -53,4 +53,4 @@ const field_t operator_debug_metadata_index = {
     .fallback.i32 = -1,
 };
 
-#endif /* OPERATOR_H */
+#endif /* STRUCT_OPERATOR_H */

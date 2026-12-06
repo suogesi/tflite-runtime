@@ -1,5 +1,5 @@
-#ifndef SUBGRAPH_H
-#define SUBGRAPH_H
+#ifndef STRUCT_SUBGRAPH_H
+#define STRUCT_SUBGRAPH_H
 
 #include "field.h"
 
@@ -28,4 +28,4 @@ const field_t subgraph_debug_metadata_index = {
     .offset = 5,
 };
 
-#endif /* SUBGRAPH_H */
+#endif /* STRUCT_SUBGRAPH_H */

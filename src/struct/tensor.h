@@ -1,5 +1,5 @@
-#ifndef TENSOR_H
-#define TENSOR_H
+#ifndef STRUCT_TENSOR_H
+#define STRUCT_TENSOR_H
 
 #include "field.h"
 
@@ -48,4 +48,4 @@ const field_t tensor_external_buffer = {
     .offset = 10,
 };
 
-#endif /* TENSOR_H */
+#endif /* STRUCT_TENSOR_H */

@@ -1,5 +1,5 @@
-#ifndef QUANTIZATION_H
-#define QUANTIZATION_H
+#ifndef STRUCT_QUANTIZATION_H
+#define STRUCT_QUANTIZATION_H
 
 #include "field.h"
 
@@ -28,4 +28,4 @@ const field_t quantization_quantized_dimension = {
     .offset = 6,
 };
 
-#endif /* QUANTIZATION_H */
+#endif /* STRUCT_QUANTIZATION_H */

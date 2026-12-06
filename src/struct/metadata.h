@@ -1,5 +1,5 @@
-#ifndef METADATA_H
-#define METADATA_H
+#ifndef STRUCT_METADATA_H
+#define STRUCT_METADATA_H
 
 #include "field.h"
 
@@ -12,4 +12,4 @@ const field_t metadata_buffer = {
     .offset = 1,
 };
 
-#endif /* METADATA_H */
+#endif /* STRUCT_METADATA_H */

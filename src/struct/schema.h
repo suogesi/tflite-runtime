@@ -1,5 +1,5 @@
-#ifndef SCHEMA_H
-#define SCHEMA_H
+#ifndef STRUCT_SCHEMA_H
+#define STRUCT_SCHEMA_H
 
 #include "field.h"
 
@@ -44,4 +44,4 @@ const field_t schema_external_buffers = {
     .offset = 9,
 };
 
-#endif /* SCHEMA_H */
+#endif /* STRUCT_SCHEMA_H */

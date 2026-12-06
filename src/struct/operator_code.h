@@ -1,5 +1,5 @@
-#ifndef OPERATOR_CODE_H
-#define OPERATOR_CODE_H
+#ifndef STRUCT_OPERATOR_CODE_H
+#define STRUCT_OPERATOR_CODE_H
 
 #include "field.h"
 
@@ -21,4 +21,4 @@ const field_t operator_code_builtin_code = {
     .offset = 3,
 };
 
-#endif /* OPERATOR_CODE_H */
+#endif /* STRUCT_OPERATOR_CODE_H */

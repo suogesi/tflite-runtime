@@ -1,0 +1,6 @@
+#ifndef STRUCT_BUILTIN_OPTIONS_PAD_H
+#define STRUCT_BUILTIN_OPTIONS_PAD_H
+
+/* 这个算子没有配置 */
+
+#endif /* STRUCT_BUILTIN_OPTIONS_PAD_H */

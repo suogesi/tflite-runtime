@@ -947,7 +947,48 @@ void fully_connected_operator(const uint8_t model[], union_t builtin_options,
 
 void pad_operator(const uint8_t model[], union_t builtin_options,
                   const tensor_t *inputs[], size_t inputs_count,
-                  tensor_t *outputs[], size_t outputs_count) {}
+                  tensor_t *outputs[], size_t outputs_count) {
+  if (builtin_options.type != 22) {
+    log_fatal("bad builtin options!");
+    abort();
+  }
+
+  const tensor_t *input_tensor = inputs[0];
+  const tensor_t *pad_tensor = inputs[1];
+
+  size_t n = array_i32_index(model, input_tensor->shape, 0);
+  size_t height = array_i32_index(model, input_tensor->shape, 1);
+  size_t width = array_i32_index(model, input_tensor->shape, 2);
+  size_t channle = array_i32_index(model, input_tensor->shape, 3);
+  size_t dimension_count = array_i32_index(model, pad_tensor->shape, 1);
+
+  float (*input)[n][height][width][channle] = input_tensor->buffer;
+  int32_t (*pad)[dimension_count][2] = pad_tensor->buffer;
+  /* TODO: 去除过拟合 */
+  size_t height_pad = (*pad)[1][0];
+  size_t width_pad = (*pad)[2][0];
+  size_t output_height = height + height_pad * 2;
+  size_t output_width = width + width_pad * 2;
+  float (*output)[n][output_height][output_width][channle] = outputs[0]->buffer;
+
+  for (size_t i = 0; i < n; i++) {
+    for (size_t j = 0; j < output_height; j++) {
+      for (size_t k = 0; k < output_width; k++) {
+        for (size_t l = 0; l < channle; l++) {
+          if ((j < height_pad || j >= output_height - height_pad) ||
+              (k < width_pad || k >= output_width - width_pad)) {
+            (*output)[i][j][k][l] = 0;
+          } else {
+            (*output)[i][j][k][l] =
+                (*input)[i][j - height_pad][k - width_pad][l];
+          }
+          log_info("output[%zu][%zu][%zu][%zu] = %f", i, j, k, l,
+                   (*output)[i][j][k][l]);
+        }
+      }
+    }
+  }
+}
 
 void mean_operator(const uint8_t model[], union_t builtin_options,
                    const tensor_t *inputs[], size_t inputs_count,

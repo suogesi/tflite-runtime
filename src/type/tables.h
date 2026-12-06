@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef struct tables {
+typedef struct {
   size_t len;
   size_t location;
 } tables_t;

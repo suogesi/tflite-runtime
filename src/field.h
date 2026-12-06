@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef struct field {
+typedef struct {
   type_t type;
   size_t offset;
   union {

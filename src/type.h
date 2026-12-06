@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-typedef enum type {
+typedef enum {
   I8,
   I32,
   U32,

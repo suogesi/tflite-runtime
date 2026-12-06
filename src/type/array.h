@@ -5,27 +5,27 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef struct array_i32 {
+typedef struct {
   size_t len;
   size_t location;
 } array_i32_t;
 
-typedef struct array_i64 {
+typedef struct {
   size_t len;
   size_t location;
 } array_i64_t;
 
-typedef struct array_u8 {
+typedef struct {
   size_t len;
   size_t location;
 } array_u8_t;
 
-typedef struct array_bool {
+typedef struct {
   size_t len;
   size_t location;
 } array_bool_t;
 
-typedef struct array_f32 {
+typedef struct {
   size_t len;
   size_t location;
 } array_f32_t;

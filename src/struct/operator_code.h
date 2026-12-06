@@ -14,6 +14,7 @@ const field_t operator_code_custom_code = {
 const field_t operator_code_version = {
     .type = I32,
     .offset = 2,
+    .fallback.i32 = 1,
 };
 const field_t operator_code_builtin_code = {
     .type = I32,

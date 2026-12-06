@@ -32,6 +32,9 @@ int8_t visit_i8(const uint8_t model[], table_t table, field_t field) {
     abort();
   }
   size_t location = visit(model, table, field);
+  if (location == null_offset) {
+    return field.fallback.i8;
+  }
   return parse_i8(model, location);
 }
 
@@ -41,6 +44,9 @@ int32_t visit_i32(const uint8_t model[], table_t table, field_t field) {
     abort();
   }
   size_t location = visit(model, table, field);
+  if (location == null_offset) {
+    return field.fallback.i32;
+  }
   return parse_i32(model, location);
 }
 
@@ -50,6 +56,9 @@ uint32_t visit_u32(const uint8_t model[], table_t table, field_t field) {
     abort();
   }
   size_t location = visit(model, table, field);
+  if (location == null_offset) {
+    return field.fallback.u32;
+  }
   return parse_u32(model, location);
 }
 
@@ -59,6 +68,9 @@ uint64_t visit_u64(const uint8_t model[], table_t table, field_t field) {
     abort();
   }
   size_t location = visit(model, table, field);
+  if (location == null_offset) {
+    return field.fallback.u64;
+  }
   return parse_u64(model, location);
 }
 
@@ -68,6 +80,9 @@ bool visit_bool(const uint8_t model[], table_t table, field_t field) {
     abort();
   }
   size_t location = visit(model, table, field);
+  if (location == null_offset) {
+    return field.fallback.boolean;
+  }
   return parse_bool(model, location);
 }
 
@@ -78,6 +93,12 @@ array_i32_t visit_array_i32(const uint8_t model[], table_t table,
     abort();
   }
   size_t offset_location = visit(model, table, field);
+  if (offset_location == null_offset) {
+    return (array_i32_t){
+        .len = 0,
+        .location = null_offset,
+    };
+  }
   size_t offset = parse_i32(model, offset_location);
   size_t location = offset_location + offset;
   size_t len = parse_i32(model, location);
@@ -95,6 +116,12 @@ array_i64_t visit_array_i64(const uint8_t model[], table_t table,
     abort();
   }
   size_t offset_location = visit(model, table, field);
+  if (offset_location == null_offset) {
+    return (array_i64_t){
+        .len = 0,
+        .location = null_offset,
+    };
+  }
   size_t offset = parse_i32(model, offset_location);
   size_t location = offset_location + offset;
   size_t len = parse_i32(model, location);
@@ -111,6 +138,12 @@ array_u8_t visit_array_u8(const uint8_t model[], table_t table, field_t field) {
     abort();
   }
   size_t offset_location = visit(model, table, field);
+  if (offset_location == null_offset) {
+    return (array_u8_t){
+        .len = 0,
+        .location = null_offset,
+    };
+  }
   size_t offset = parse_i32(model, offset_location);
   size_t location = offset_location + offset;
   size_t len = parse_i32(model, location);
@@ -128,6 +161,12 @@ array_bool_t visit_array_bool(const uint8_t model[], table_t table,
     abort();
   }
   size_t offset_location = visit(model, table, field);
+  if (offset_location == null_offset) {
+    return (array_bool_t){
+        .len = 0,
+        .location = null_offset,
+    };
+  }
   size_t offset = parse_i32(model, offset_location);
   size_t location = offset_location + offset;
   size_t len = parse_i32(model, location);
@@ -145,6 +184,12 @@ array_f32_t visit_array_f32(const uint8_t model[], table_t table,
     abort();
   }
   size_t offset_location = visit(model, table, field);
+  if (offset_location == null_offset) {
+    return (array_f32_t){
+        .len = 0,
+        .location = null_offset,
+    };
+  }
   size_t offset = parse_i32(model, offset_location);
   size_t location = offset_location + offset;
   size_t len = parse_i32(model, location);
@@ -161,6 +206,9 @@ table_t visit_table(const uint8_t model[], table_t table, field_t field) {
     abort();
   }
   size_t offset_location = visit(model, table, field);
+  if (offset_location == null_offset) {
+    return null_offset;
+  }
   size_t offset = parse_i32(model, offset_location);
   return offset_location + offset;
 }
@@ -171,6 +219,12 @@ tables_t visit_tables(const uint8_t model[], table_t table, field_t field) {
     abort();
   }
   size_t offset_location = visit(model, table, field);
+  if (offset_location == null_offset) {
+    return (tables_t){
+        .len = 0,
+        .location = null_offset,
+    };
+  }
   size_t offset = parse_i32(model, offset_location);
   size_t location = offset_location + offset;
   size_t len = parse_i32(model, location);

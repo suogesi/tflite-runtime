@@ -50,6 +50,7 @@ const field_t operator_builtin_options_2 = {
 const field_t operator_debug_metadata_index = {
     .type = I32,
     .offset = 13,
+    .fallback.i32 = -1,
 };
 
 #endif /* OPERATOR_H */

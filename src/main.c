@@ -55,8 +55,8 @@ int main(void) {
 
   /* 设定输入张量 */
   /* TODO: 使用更合理的方法找到输入和输出向量 */
-  const float input_0 = 1.0;
-  const float input_1 = 0.5;
+  const float input_0 = 1.3;
+  const float input_1 = 2.2;
   memcpy(tensors[0].buffer, &input_0, sizeof(float));
   memcpy(tensors[0].buffer + sizeof(float), &input_1, sizeof(float));
   tensors[0].calculated = true;
@@ -226,7 +226,8 @@ break_outputs:;
     operator_t operator_func = find_operator(builtin_code);
 
     /* 计算 */
-    operator_func(input_tensors, inputs.len, output_tensors, outputs.len);
+    operator_func(model, input_tensors, inputs.len, output_tensors,
+                  outputs.len);
   }
 
   /* 标记所有输出为已计算 */

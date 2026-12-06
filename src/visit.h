@@ -1,9 +1,9 @@
 #ifndef VISIT_H
 #define VISIT_H
 
-#include "array.h"
 #include "field.h"
-#include "tables.h"
+#include "type/array.h"
+#include "type/tables.h"
 #include <stddef.h>
 #include <stdint.h>
 

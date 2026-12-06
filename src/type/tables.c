@@ -1,6 +1,6 @@
-#include "tables.h"
+#include "type/tables.h"
 #include "log.h"
-#include "table.h"
+#include "type/table.h"
 #include "utils.h"
 #include <stddef.h>
 #include <stdint.h>

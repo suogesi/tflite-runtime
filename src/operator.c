@@ -1,7 +1,7 @@
 #include "operator.h"
-#include "array.h"
 #include "log.h"
 #include "tensor.h"
+#include "type/array.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>

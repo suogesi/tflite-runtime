@@ -1,4 +1,4 @@
-#include "array.h"
+#include "type/array.h"
 #include "log.h"
 #include "utils.h"
 #include <stddef.h>

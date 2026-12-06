@@ -1,4 +1,3 @@
-#include "array.h"
 #include "log.h"
 #include "model.h"
 #include "operator.h"
@@ -8,9 +7,10 @@
 #include "struct/schema.h"
 #include "struct/subgraph.h"
 #include "struct/tensor.h"
-#include "table.h"
-#include "tables.h"
 #include "tensor.h"
+#include "type/array.h"
+#include "type/table.h"
+#include "type/tables.h"
 #include "utils.h"
 #include "visit.h"
 #include <stdbool.h>

@@ -1,10 +1,10 @@
 #include "visit.h"
-#include "array.h"
 #include "field.h"
 #include "log.h"
-#include "table.h"
-#include "tables.h"
 #include "type.h"
+#include "type/array.h"
+#include "type/table.h"
+#include "type/tables.h"
 #include "utils.h"
 #include <stddef.h>
 #include <stdint.h>

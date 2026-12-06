@@ -1,7 +1,7 @@
 #ifndef TENSOR_H
 #define TENSOR_H
 
-#include "array.h"
+#include "type/array.h"
 #include <stdbool.h>
 #include <stddef.h>
 

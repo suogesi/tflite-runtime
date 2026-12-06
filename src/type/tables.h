@@ -1,7 +1,7 @@
 #ifndef TABLES_H
 #define TABLES_H
 
-#include "table.h"
+#include "type/table.h"
 #include <stddef.h>
 #include <stdint.h>
 

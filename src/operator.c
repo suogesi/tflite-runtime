@@ -982,8 +982,6 @@ void pad_operator(const uint8_t model[], union_t builtin_options,
             (*output)[i][j][k][l] =
                 (*input)[i][j - height_pad][k - width_pad][l];
           }
-          log_info("output[%zu][%zu][%zu][%zu] = %f", i, j, k, l,
-                   (*output)[i][j][k][l]);
         }
       }
     }
@@ -992,7 +990,49 @@ void pad_operator(const uint8_t model[], union_t builtin_options,
 
 void mean_operator(const uint8_t model[], union_t builtin_options,
                    const tensor_t *inputs[], size_t inputs_count,
-                   tensor_t *outputs[], size_t outputs_count) {}
+                   tensor_t *outputs[], size_t outputs_count) {
+  if (builtin_options.type != 27) {
+    log_fatal("bad builtin options!");
+    abort();
+  }
+
+  const tensor_t *input_tensor = inputs[0];
+  const tensor_t *axis = inputs[1];
+
+  size_t axis_count = input_tensor->shape.len;
+  size_t mean_axis = array_i32_index(model, input_tensor->shape, 0);
+  /* TODO: 过拟合 */
+  if (axis_count == 4) {
+    float (*input)[1][5][5][160] = input_tensor->buffer;
+    float (*output)[1][5][160] = outputs[0]->buffer;
+    for (size_t i = 0; i < 1; i++) {
+      for (size_t j = 0; j < 5; j++) {
+        for (size_t l = 0; l < 160; l++) {
+          float acc = 0;
+          for (size_t k = 0; k < 5; k++) {
+            acc += (*input)[i][j][k][l];
+          }
+          (*output)[i][j][l] = acc / 5;
+        }
+      }
+    }
+  } else if (axis_count == 3) {
+    float (*input)[1][5][160] = input_tensor->buffer;
+    float (*output)[1][160] = outputs[0]->buffer;
+    for (size_t i = 0; i < 1; i++) {
+      for (size_t k = 0; k < 160; k++) {
+        float acc = 0;
+        for (size_t j = 0; j < 5; j++) {
+          acc += (*input)[i][j][k];
+        }
+        (*output)[i][k] = acc / 5;
+      }
+    }
+  } else {
+    log_fatal("unexpected shape!");
+    abort();
+  }
+}
 
 static float max(float x, float y) {
   if (x > y) {

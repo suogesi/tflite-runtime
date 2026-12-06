@@ -271,7 +271,7 @@ union_t visit_union(const uint8_t model[], table_t table, field_t field) {
   }
 
   size_t value_offset_location = type_offset_location + offset_size;
-  if (value_offset_location < vtable_location + len) { /* 默认值 */
+  if (value_offset_location >= vtable_location + len) { /* 默认值 */
     return (union_t){
         .type = type,
         .table = null_offset,
@@ -279,8 +279,17 @@ union_t visit_union(const uint8_t model[], table_t table, field_t field) {
   }
 
   size_t value_offset = parse_i16(model, value_offset_location);
+  if (value_offset == 0) {
+    return (union_t){
+        .type = type,
+        .table = null_offset,
+    };
+  }
+
+  size_t table_offset_position = table + value_offset;
+  size_t table_offset = parse_i32(model, table_offset_position);
   return (union_t){
       .type = type,
-      .table = table + value_offset,
+      .table = table_offset_position + table_offset,
   };
 }

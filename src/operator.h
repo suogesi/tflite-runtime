@@ -1,0 +1,14 @@
+#ifndef OPERATOR_H
+#define OPERATOR_H
+
+#include "tensor.h"
+#include <stddef.h>
+#include <stdint.h>
+
+typedef void (*operator_t)(const tensor_t *[], size_t, tensor_t *[], size_t);
+
+operator_t find_operator(int32_t builtin_code);
+void fully_connected_operator(const tensor_t *inputs[], size_t inputs_count,
+                              tensor_t *outputs[], size_t outputs_count);
+
+#endif /* OPERATOR_H */

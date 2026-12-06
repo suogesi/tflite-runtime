@@ -1,9 +1,13 @@
 #include "array.h"
-#include "buffer.h"
 #include "log.h"
 #include "model.h"
-#include "schema.h"
-#include "subgraph.h"
+#include "operator.h"
+#include "struct/buffer.h"
+#include "struct/operator.h"
+#include "struct/operator_code.h"
+#include "struct/schema.h"
+#include "struct/subgraph.h"
+#include "struct/tensor.h"
 #include "table.h"
 #include "tables.h"
 #include "tensor.h"
@@ -18,25 +22,17 @@
 
 #define arena_size 1024
 
-typedef struct {
-  size_t id;
-  array_i32_t shape;
-  void *buffer;
-  bool calculated;
-} tensor_t;
-
 static size_t count_tensors(const uint8_t model[], tables_t subgraphs);
 static void collect_tensors_metadata(const uint8_t model[], tables_t subgraphs,
                                      tensor_t out[], size_t tensors_count);
 static void allocate_tensors(const uint8_t model[], tables_t subgraphs,
                              tables_t buffers, uint8_t arena[], tensor_t out[],
                              size_t tensors_count);
+static tensor_t *find_tensor_by_id(tensor_t tensors[], size_t tensors_count,
+                                   size_t id);
 static bool try_calculate(const uint8_t model[], table_t subgraph,
                           tables_t operator_codes, tensor_t tensors[],
                           size_t tensors_count);
-static void calculate(const uint8_t model[], table_t operator,
-                      tables_t operator_codes, tensor_t tensors[],
-                      size_t tensors_count);
 static bool all_calculated(const tensor_t tensors[], size_t tensors_count);
 static size_t tensor_size_in(const uint8_t model[], array_i32_t shape);
 
@@ -141,6 +137,17 @@ static void allocate_tensors(const uint8_t model[], tables_t subgraphs,
   }
 }
 
+static tensor_t *find_tensor_by_id(tensor_t tensors[], size_t tensors_count,
+                                   size_t id) {
+  for (size_t i = 0; i < tensors_count; i++) {
+    if (tensors[i].id == id) {
+      return &tensors[i];
+    }
+  }
+  log_fatal("invaild id %zu!", id);
+  abort();
+}
+
 static size_t tensor_size_in(const uint8_t model[], array_i32_t shape) {
   size_t size = 1;
   for (size_t i = 0; i < shape.len; i++) {
@@ -159,13 +166,8 @@ static bool try_calculate(const uint8_t model[], table_t subgraph,
     size_t index = array_i32_index(model, outputs, i);
     table_t tensor = tables_index(model, self_tensors, index);
     size_t id = visit_u32(model, tensor, tensor_buffer);
-    for (size_t j = 0; j < tensors_count; j++) {
-      if (tensors[j].id == id) {
-        if (!tensors[j].calculated) {
-          goto break_outputs;
-        }
-        break;
-      }
+    if (!find_tensor_by_id(tensors, tensors_count, id)->calculated) {
+      goto break_outputs;
     }
   }
   return false;
@@ -174,14 +176,11 @@ break_outputs:;
   /* 检查输入是否已全部计算 */
   array_i32_t inputs = visit_array_i32(model, subgraph, subgraph_inputs);
   for (size_t i = 0; i < inputs.len; i++) {
-    size_t id = array_i32_index(model, inputs, i);
-    for (size_t j = 0; j < tensors_count; j++) {
-      if (tensors[j].id == id) {
-        if (!tensors[j].calculated) {
-          return false;
-        }
-        break;
-      }
+    size_t index = array_i32_index(model, inputs, i);
+    table_t tensor = tables_index(model, self_tensors, index);
+    size_t id = visit_u32(model, tensor, tensor_buffer);
+    if (!find_tensor_by_id(tensors, tensors_count, id)->calculated) {
+      return false;
     }
   }
 
@@ -189,7 +188,38 @@ break_outputs:;
   tables_t operators = visit_tables(model, subgraph, subgraph_operators);
   for (size_t i = 0; i < operators.len; i++) {
     table_t operator = tables_index(model, operators, i);
-    calculate(model, operator, operator_codes, tensors, tensors_count);
+
+    /* 输入 */
+    array_i32_t inputs = visit_array_i32(model, operator, operator_inputs);
+    const tensor_t *input_tensors[inputs.len];
+    for (size_t j = 0; j < inputs.len; j++) {
+      size_t index = array_i32_index(model, inputs, j);
+      table_t tensor = tables_index(model, self_tensors, index);
+      size_t id = visit_u32(model, tensor, tensor_buffer);
+      input_tensors[j] = find_tensor_by_id(tensors, tensors_count, id);
+    }
+
+    /* 输出 */
+    array_i32_t outputs = visit_array_i32(model, operator, operator_outputs);
+    tensor_t *output_tensors[inputs.len];
+    for (size_t j = 0; j < outputs.len; j++) {
+      size_t index = array_i32_index(model, outputs, j);
+      table_t tensor = tables_index(model, self_tensors, index);
+      size_t id = visit_u32(model, tensor, tensor_buffer);
+      output_tensors[j] = find_tensor_by_id(tensors, tensors_count, id);
+    }
+
+    /* 算子 */
+    uint32_t operator_code_index =
+        visit_u32(model, operator, operator_opcode_index);
+    table_t operator_code =
+        tables_index(model, operator_codes, operator_code_index);
+    int32_t builtin_code =
+        visit_i32(model, operator_code, operator_code_builtin_code);
+    operator_t operator_func = find_operator(builtin_code);
+
+    /* 计算 */
+    operator_func(input_tensors, inputs.len, output_tensors, outputs.len);
   }
 
   /* 标记所有输出为已计算 */
@@ -197,18 +227,10 @@ break_outputs:;
     size_t index = array_i32_index(model, outputs, i);
     table_t tensor = tables_index(model, self_tensors, index);
     size_t id = visit_u32(model, tensor, tensor_buffer);
-    for (size_t j = 0; j < tensors_count; j++) {
-      if (tensors[j].id == id) {
-        tensors[j].calculated = true;
-      }
-    }
+    find_tensor_by_id(tensors, tensors_count, id)->calculated = true;
   }
   return true;
 }
-
-static void calculate(const uint8_t model[], table_t operator,
-                      tables_t operator_codes, tensor_t tensors[],
-                      size_t tensors_count) {}
 
 static bool all_calculated(const tensor_t tensors[], size_t tensors_count) {
   for (size_t i = 0; i < tensors_count; i++) {

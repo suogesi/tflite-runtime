@@ -22,13 +22,13 @@ typedef struct {
   const void *buffer;
 } tensor_t;
 
-static size_t count_tensors(tables_t subgraphs);
-static void collect_tensors_metadata(tables_t subgraphs, tensor_t out[],
-                                     size_t tensors_count);
-static void allocate_tensors(tables_t subgraphs, tables_t buffers,
-                             const uint8_t arena[], tensor_t out[],
-                             size_t tensors_count);
-static size_t tensor_size_in(array_i32_t shape);
+static size_t count_tensors(const uint8_t model[], tables_t subgraphs);
+static void collect_tensors_metadata(const uint8_t model[], tables_t subgraphs,
+                                     tensor_t out[], size_t tensors_count);
+static void allocate_tensors(const uint8_t model[], tables_t subgraphs,
+                             tables_t buffers, const uint8_t arena[],
+                             tensor_t out[], size_t tensors_count);
+static size_t tensor_size_in(const uint8_t model[], array_i32_t shape);
 
 int main(void) {
   /* 内存 */
@@ -37,20 +37,20 @@ int main(void) {
   /* 计算 tensor 数量 */
   table_t schema = parse_i32(model, 0);
   tables_t subgraphs = visit_tables(model, schema, schema_subgraphs);
-  size_t tensors_count = count_tensors(subgraphs);
+  size_t tensors_count = count_tensors(model, subgraphs);
 
   /* tensor 元信息 */
   tensor_t tensors[tensors_count];
-  collect_tensors_metadata(subgraphs, tensors, tensors_count);
+  collect_tensors_metadata(model, subgraphs, tensors, tensors_count);
 
   /* 为 tensor 分配空间 */
   tables_t buffers = visit_tables(model, schema, schema_buffers);
-  allocate_tensors(subgraphs, buffers, arena, tensors, tensors_count);
+  allocate_tensors(model, subgraphs, buffers, arena, tensors, tensors_count);
 
   return 0;
 }
 
-static size_t count_tensors(tables_t subgraphs) {
+static size_t count_tensors(const uint8_t model[], tables_t subgraphs) {
   size_t count = 0;
   for (size_t i = 0; i < subgraphs.len; i++) {
     table_t subgraph = tables_index(model, subgraphs, i);
@@ -60,8 +60,8 @@ static size_t count_tensors(tables_t subgraphs) {
   return count;
 }
 
-static void collect_tensors_metadata(tables_t subgraphs, tensor_t out[],
-                                     size_t tensors_count) {
+static void collect_tensors_metadata(const uint8_t model[], tables_t subgraphs,
+                                     tensor_t out[], size_t tensors_count) {
   size_t cur = 0;
   for (size_t i = 0; i < subgraphs.len; i++) {
     table_t subgraph = tables_index(model, subgraphs, i);
@@ -81,9 +81,9 @@ static void collect_tensors_metadata(tables_t subgraphs, tensor_t out[],
   }
 }
 
-static void allocate_tensors(tables_t subgraphs, tables_t buffers,
-                             const uint8_t arena[], tensor_t out[],
-                             size_t tensors_count) {
+static void allocate_tensors(const uint8_t model[], tables_t subgraphs,
+                             tables_t buffers, const uint8_t arena[],
+                             tensor_t out[], size_t tensors_count) {
   size_t used = 0;
   for (size_t i = 0; i < tensors_count; i++) {
     table_t buffer = tables_index(model, buffers, out[i].id);
@@ -92,7 +92,7 @@ static void allocate_tensors(tables_t subgraphs, tables_t buffers,
       out[i].buffer = &model[data.location];
       continue;
     }
-    size_t size = tensor_size_in(out[i].shape);
+    size_t size = tensor_size_in(model, out[i].shape);
     out[i].buffer = &arena[used];
     used += size;
     if (used > arena_size) {
@@ -102,7 +102,7 @@ static void allocate_tensors(tables_t subgraphs, tables_t buffers,
   }
 }
 
-static size_t tensor_size_in(array_i32_t shape) {
+static size_t tensor_size_in(const uint8_t model[], array_i32_t shape) {
   size_t size = 1;
   for (size_t i = 0; i < shape.len; i++) {
     size *= array_i32_index(model, shape, i);

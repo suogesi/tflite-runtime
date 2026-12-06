@@ -1,5 +1,6 @@
 #include "operator.h"
 #include "log.h"
+#include "struct/builtin_options/conv_2d.h"
 #include "struct/builtin_options/depthwise_conv_2d.h"
 #include "tensor.h"
 #include "type/array.h"
@@ -675,7 +676,133 @@ void add_operator(const uint8_t model[], union_t builtin_options,
 
 void conv_2d_operator(const uint8_t model[], union_t builtin_options,
                       const tensor_t *inputs[], size_t inputs_count,
-                      tensor_t *outputs[], size_t outputs_count) {}
+                      tensor_t *outputs[], size_t outputs_count) {
+  if (builtin_options.type != 1) {
+    log_fatal("bad builtin options!");
+    abort();
+  }
+  /* TODO: 暂时无需许多其他配置 */
+  int8_t padding = visit_i8(model, builtin_options.table, conv_2d_padding);
+  /* 0: SAME, 1: VAILD */
+  size_t stride_h = visit_i32(model, builtin_options.table, conv_2d_stride_h);
+  size_t stride_w = visit_i32(model, builtin_options.table, conv_2d_stride_w);
+  int8_t activation_function =
+      visit_i8(model, builtin_options.table, conv_2d_fused_activation_function);
+
+  const tensor_t *input_tensor = inputs[0];
+  const tensor_t *kernels_tensor = inputs[1];
+  const tensor_t *biases_tensor = inputs[2];
+
+  size_t n = array_i32_index(model, input_tensor->shape, 0);
+  size_t height = array_i32_index(model, input_tensor->shape, 1);
+  size_t width = array_i32_index(model, input_tensor->shape, 2);
+  size_t in_channle = array_i32_index(model, input_tensor->shape, 3);
+  size_t out_channle = array_i32_index(model, kernels_tensor->shape, 0);
+  size_t kernel_size = array_i32_index(model, kernels_tensor->shape, 1);
+  if (kernel_size % 2 == 0) {
+    log_fatal("only odd kernel size is supported!");
+    abort();
+  }
+  size_t output_height;
+  size_t output_width;
+  if (padding == 0) {
+    output_height = (height - 1) / stride_h + 1;
+    output_width = (width - 1) / stride_w + 1;
+  } else if (padding == 1) {
+    output_height = (height - kernel_size) / stride_h + 1;
+    output_width = (width - kernel_size) / stride_w + 1;
+  }
+
+  float (*input)[n][height][width][in_channle] = input_tensor->buffer;
+  float (*kernels)[out_channle][kernel_size][kernel_size][in_channle] =
+      kernels_tensor->buffer;
+  float (*biases)[out_channle] = biases_tensor->buffer;
+  float (*output)[n][output_height][output_width][out_channle] =
+      outputs[0]->buffer;
+
+  if (padding == 0) {
+    for (size_t i = 0; i < n; i++) {
+      for (size_t j = 0; j < output_height; j++) {
+        for (size_t k = 0; k < output_width; k++) {
+          for (size_t l = 0; l < in_channle; l++) {
+            size_t r = (kernel_size - 1) / 2;
+            int kernel_origin_h = -r + stride_h * j;
+            int kernel_origin_w = -r + stride_w * k;
+            for (size_t ll = 0; ll < out_channle; ll++) {
+              float num = 0;
+              for (size_t ii = 0; ii < kernel_size; ii++) {
+                for (size_t jj = 0; jj < kernel_size; jj++) {
+                  int cur_h = kernel_origin_h + ii;
+                  int cur_w = kernel_origin_w + jj;
+                  float value;
+                  if ((cur_h < 0 || cur_h >= height) ||
+                      (cur_w < 0 || cur_w >= width)) {
+                    continue;
+                  }
+                  num +=
+                      (*input)[i][cur_h][cur_w][l] * (*kernels)[ll][ii][jj][l];
+                }
+              }
+              (*output)[i][j][k][ll] += num;
+            }
+          }
+        }
+      }
+    }
+  } else if (padding == 1) {
+    for (size_t i = 0; i < n; i++) {
+      for (size_t j = 0; j < output_height; j++) {
+        for (size_t k = 0; k < output_width; k++) {
+          for (size_t l = 0; l < in_channle; l++) {
+            int kernel_origin_h = stride_h * j;
+            int kernel_origin_w = stride_w * k;
+            for (size_t ll = 0; ll < out_channle; ll++) {
+              float num = 0;
+              for (size_t ii = 0; ii < kernel_size; ii++) {
+                for (size_t jj = 0; jj < kernel_size; jj++) {
+                  int cur_h = kernel_origin_h + ii;
+                  int cur_w = kernel_origin_w + jj;
+                  float value;
+                  if ((cur_h < 0 || cur_h >= height) ||
+                      (cur_w < 0 || cur_w >= width)) {
+                    value = 0;
+                  } else {
+                    value = (*input)[i][cur_h][cur_w][l];
+                  }
+                  num += value * (*kernels)[ll][ii][jj][l];
+                }
+              }
+              (*output)[i][j][k][ll] += num;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /* 偏置 + ReLU6 */
+  for (size_t i = 0; i < n; i++) {
+    for (size_t j = 0; j < output_height; j++) {
+      for (size_t k = 0; k < output_width; k++) {
+        for (size_t l = 0; l < out_channle; l++) {
+          (*output)[i][j][k][l] += (*biases)[l];
+          switch (activation_function) {
+          case 0:
+            break;
+          case 3:
+            (*output)[i][j][k][l] = min(max(0, (*output)[i][j][k][l]), 6);
+            break;
+          default:
+            log_fatal("activation function not exausted!");
+            abort();
+          }
+          log_info("output[%zu][%zu][%zu][%zu] = %f", i, j, k, l,
+                   (*output)[i][j][k][l]);
+        }
+      }
+    }
+  }
+}
 
 void depthwise_conv_2d_operator(const uint8_t model[], union_t builtin_options,
                                 const tensor_t *inputs[], size_t inputs_count,

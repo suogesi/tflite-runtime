@@ -11,11 +11,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct union_value {
-  uint8_t type;
-  table_t location;
-} union_value_t;
-
 static const size_t null_offset = 0;
 
 static const size_t vtabel_len_size = 2;   /* 虚表长度大小 */
@@ -23,8 +18,6 @@ static const size_t vtable_limit_size = 2; /* 虚表偏移上限大小 */
 static const size_t offset_size = 2;       /* 虚表偏移大小 */
 
 static size_t visit(const uint8_t model[], table_t table, field_t field);
-static union_value_t visit_union(const uint8_t model[], table_t table,
-                                 field_t field);
 
 int8_t visit_i8(const uint8_t model[], table_t table, field_t field) {
   if (field.type != I8) {
@@ -258,8 +251,7 @@ static size_t visit(const uint8_t model[], table_t table, field_t field) {
   return table + offset;
 }
 
-static union_value_t visit_union(const uint8_t model[], table_t table,
-                                 field_t field) {
+union_t visit_union(const uint8_t model[], table_t table, field_t field) {
   if (!is_union(field.type)) {
     log_fatal("use visit for non-union type!");
     abort();
@@ -280,15 +272,15 @@ static union_value_t visit_union(const uint8_t model[], table_t table,
 
   size_t value_offset_location = type_offset_location + offset_size;
   if (value_offset_location < vtable_location + len) { /* 默认值 */
-    return (union_value_t){
+    return (union_t){
         .type = type,
-        .location = null_offset,
+        .table = null_offset,
     };
   }
 
   size_t value_offset = parse_i16(model, value_offset_location);
-  return (union_value_t){
+  return (union_t){
       .type = type,
-      .location = table + value_offset,
+      .table = table + value_offset,
   };
 }

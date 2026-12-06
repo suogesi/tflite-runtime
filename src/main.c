@@ -1,5 +1,5 @@
+#include "debug_model.h"
 #include "log.h"
-#include "model.h"
 #include "operator.h"
 #include "struct/buffer.h"
 #include "struct/operator.h"
@@ -61,7 +61,7 @@ int main(void) {
   tables_t buffers = visit_tables(model, schema, schema_buffers);
   allocate_tensors(model, subgraphs, buffers, tensors, tensors_count);
 
-  /* 设定输入张量 */
+  /* 检查图结构 */
   table_t subgraph = tables_index(model, subgraphs, 0);
   tables_t tensors_field = visit_tables(model, subgraph, subgraph_tensors);
   array_i32_t inputs = visit_array_i32(model, subgraph, subgraph_inputs);
@@ -80,7 +80,13 @@ int main(void) {
   table_t input_tensor_field = tables_index(model, tensors_field, input_index);
   size_t input_id = visit_u32(model, input_tensor_field, tensor_buffer);
   tensor_t *input = find_tensor_by_id(tensors, tensors_count, input_id);
-  memset(input->buffer, 0, tensor_size_in(model, input->shape));
+  float input_example[1][4][4][2] = {{
+      {{0.1, 0.2}, {0.3, 0.4}, {0.5, 0.6}, {0.7, 0.8}},
+      {{0.1, 0.2}, {0.3, 0.4}, {0.5, 0.6}, {0.7, 0.8}},
+      {{0.1, 0.2}, {0.3, 0.4}, {0.5, 0.6}, {0.7, 0.8}},
+      {{0.1, 0.2}, {0.3, 0.4}, {0.5, 0.6}, {0.7, 0.8}},
+  }};
+  memcpy(input->buffer, &input_example, sizeof(input_example));
   input->calculated = true;
 
   /* 计算循环 */
@@ -245,7 +251,6 @@ static bool try_calculate_operator(const uint8_t model[],
                                    tables_t subgraph_tensors, table_t operator,
                                    tensor_t tensors[], size_t tensors_count) {
   static size_t debug_index = 0;
-  debug_index++;
   /* 收集输出 */
   array_i32_t outputs = visit_array_i32(model, operator, operator_outputs);
   tensor_t *output_tensors[outputs.len];
@@ -294,8 +299,14 @@ static bool try_calculate_operator(const uint8_t model[],
       visit_i32(model, operator_code, operator_code_builtin_code);
   operator_t operator_func = find_operator(builtin_code);
 
+  /* 算子配置信息 */
+  /* TODO: 看起来还有第二个配置信息，暂时可以只使用这个 */
+  union_t builtin_options =
+      visit_union(model, operator, operator_builtin_options);
+
   /* 计算 */
-  operator_func(model, input_tensors, inputs.len, output_tensors, outputs.len);
+  operator_func(model, builtin_options, input_tensors, inputs.len,
+                output_tensors, outputs.len);
 
   /* 标记所有输出为已计算 */
   for (size_t i = 0; i < outputs.len; i++) {

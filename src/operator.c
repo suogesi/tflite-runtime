@@ -1,11 +1,17 @@
 #include "operator.h"
 #include "log.h"
+#include "struct/builtin_options/depthwise_conv_2d.h"
 #include "tensor.h"
 #include "type/array.h"
+#include "visit.h"
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+static float max(float x, float y);
+static float min(float x, float y);
 
 operator_t find_operator(int32_t builtin_code) {
   switch (builtin_code) {
@@ -639,21 +645,159 @@ operator_t find_operator(int32_t builtin_code) {
   }
 }
 
-void add_operator(const uint8_t model[], const tensor_t *inputs[],
-                  size_t inputs_count, tensor_t *outputs[],
-                  size_t outputs_count) {}
+static void show_shape(const uint8_t model[], const tensor_t *tensor) {
+  array_i32_t shape = tensor->shape;
+  printf("<");
+  for (size_t i = 0; i < shape.len; i++) {
+    if (i != shape.len - 1) {
+      printf("%d, ", array_i32_index(model, shape, i));
+    } else {
+      printf("%d>\n", array_i32_index(model, shape, i));
+    }
+  }
+}
 
-void conv_2d_operator(const uint8_t model[], const tensor_t *inputs[],
+static void show_info(const uint8_t model[], const tensor_t *inputs[],
                       size_t inputs_count, tensor_t *outputs[],
-                      size_t outputs_count) {}
+                      size_t outputs_count) {
 
-void depthwise_conv_2d_operator(const uint8_t model[], const tensor_t *inputs[],
-                                size_t inputs_count, tensor_t *outputs[],
-                                size_t outputs_count) {}
+  for (size_t i = 0; i < inputs_count; i++) {
+    show_shape(model, inputs[i]);
+  }
+  for (size_t i = 0; i < outputs_count; i++) {
+    show_shape(model, outputs[i]);
+  }
+}
 
-void fully_connected_operator(const uint8_t model[], const tensor_t *inputs[],
-                              size_t inputs_count, tensor_t *outputs[],
-                              size_t outputs_count) {
+void add_operator(const uint8_t model[], union_t builtin_options,
+                  const tensor_t *inputs[], size_t inputs_count,
+                  tensor_t *outputs[], size_t outputs_count) {}
+
+void conv_2d_operator(const uint8_t model[], union_t builtin_options,
+                      const tensor_t *inputs[], size_t inputs_count,
+                      tensor_t *outputs[], size_t outputs_count) {}
+
+void depthwise_conv_2d_operator(const uint8_t model[], union_t builtin_options,
+                                const tensor_t *inputs[], size_t inputs_count,
+                                tensor_t *outputs[], size_t outputs_count) {
+  if (builtin_options.type != 2) {
+    log_fatal("bad builtin options!");
+    abort();
+  }
+  /* TODO: 暂时无需许多其他配置 */
+  int8_t padding =
+      visit_i8(model, builtin_options.table, depthwise_conv_2d_padding);
+  /* 0: SAME, 1: VAILD */
+  size_t stride_w =
+      visit_i32(model, builtin_options.table, depthwise_conv_2d_stride_w) || 1;
+  size_t stride_h =
+      visit_i32(model, builtin_options.table, depthwise_conv_2d_stride_h) || 1;
+  /* TODO: 不太清楚它们的顺序 */
+  /* TODO: 虽然它们的默认值是 0，但似乎表现为 1，需查明 */
+
+  const tensor_t *input_tensor = inputs[0];
+  const tensor_t *kernels_tensor = inputs[1];
+  const tensor_t *biases_tensor = inputs[2];
+
+  size_t n = array_i32_index(model, input_tensor->shape, 0);
+  size_t height = array_i32_index(model, input_tensor->shape, 1);
+  size_t width = array_i32_index(model, input_tensor->shape, 2);
+  size_t channle = array_i32_index(model, input_tensor->shape, 3);
+  size_t kernel_size = array_i32_index(model, kernels_tensor->shape, 1);
+  if (kernel_size % 2 == 0) {
+    log_fatal("only odd kernel size is supported!");
+    abort();
+  }
+  size_t output_height;
+  size_t output_width;
+  if (padding == 0) {
+    output_height = height;
+    output_width = width;
+  } else if (padding == 1) {
+    output_height = (height - kernel_size) / stride_h + 1;
+    output_width = (width - kernel_size) / stride_w + 1;
+  }
+
+  float (*input)[n][height][width][channle] = input_tensor->buffer;
+  float (*kernels)[n][kernel_size][kernel_size][channle] =
+      kernels_tensor->buffer;
+  float (*biases)[channle] = biases_tensor->buffer;
+  float (*output)[n][output_height][output_width][channle] = outputs[0]->buffer;
+
+  if (padding == 0) {
+    if (kernel_size % 2 == 0) {
+      log_fatal("only odd kernel size is supported for SAME padding!");
+      abort();
+    }
+    for (size_t i = 0; i < n; i++) {
+      for (size_t j = 0; j < output_height; j++) {
+        for (size_t k = 0; k < output_width; k++) {
+          for (size_t l = 0; l < channle; l++) {
+            size_t r = (kernel_size - 1) / 2;
+            int kernel_origin_h = -r + stride_h * j;
+            int kernel_origin_w = -r + stride_w * k;
+            float num = 0;
+            for (size_t ii = 0; ii < kernel_size; ii++) {
+              for (size_t jj = 0; jj < kernel_size; jj++) {
+                int cur_h = kernel_origin_h + ii;
+                int cur_w = kernel_origin_w + jj;
+                float value;
+                if ((cur_h < 0 || cur_h >= height) ||
+                    (cur_w < 0 || cur_w >= width)) {
+                  value = 0;
+                } else {
+                  value = (*input)[i][cur_h][cur_w][l];
+                }
+                num += value * (*kernels)[i][ii][jj][l];
+              }
+            }
+            (*output)[i][j][k][l] = num;
+          }
+        }
+      }
+    }
+  } else if (padding == 1) {
+    for (size_t i = 0; i < n; i++) {
+      for (size_t j = 0; j < output_height; j++) {
+        for (size_t k = 0; k < output_width; k++) {
+          for (size_t l = 0; l < channle; l++) {
+            size_t r = (kernel_size - 1) / 2;
+            size_t kernel_origin_h = stride_h * j;
+            size_t kernel_origin_w = stride_w * k;
+            float num = 0;
+            for (size_t ii = 0; ii < kernel_size; ii++) {
+              for (size_t jj = 0; jj < kernel_size; jj++) {
+                int cur_h = kernel_origin_h + ii;
+                int cur_w = kernel_origin_w + jj;
+                num += (*input)[i][cur_h][cur_w][l] * (*kernels)[i][ii][jj][l];
+              }
+            }
+            (*output)[i][j][k][l] = num;
+          }
+        }
+      }
+    }
+  }
+
+  /* 偏置 + ReLU6 */
+  /* TODO: 现在 ReLU6 是写死的，以后需要从配置信息里获取 */
+  for (size_t i = 0; i < n; i++) {
+    for (size_t j = 0; j < output_height; j++) {
+      for (size_t k = 0; k < output_width; k++) {
+        for (size_t l = 0; l < channle; l++) {
+          (*output)[i][j][k][l] += (*biases)[l];
+          (*output)[i][j][k][l] = min(max(0, (*output)[i][j][k][l]), 6);
+        }
+      }
+    }
+  }
+}
+
+void fully_connected_operator(const uint8_t model[], union_t builtin_options,
+                              const tensor_t *inputs[], size_t inputs_count,
+                              tensor_t *outputs[], size_t outputs_count) {
+  (void)builtin_options; /* TODO: 暂时无需此配置 */
+
   const tensor_t *input_tensor = inputs[0];
   const tensor_t *weights_tensor = inputs[1];
   const tensor_t *biases_tensor = inputs[2];
@@ -678,10 +822,26 @@ void fully_connected_operator(const uint8_t model[], const tensor_t *inputs[],
   }
 }
 
-void pad_operator(const uint8_t model[], const tensor_t *inputs[],
-                  size_t inputs_count, tensor_t *outputs[],
-                  size_t outputs_count) {}
+void pad_operator(const uint8_t model[], union_t builtin_options,
+                  const tensor_t *inputs[], size_t inputs_count,
+                  tensor_t *outputs[], size_t outputs_count) {}
 
-void mean_operator(const uint8_t model[], const tensor_t *inputs[],
-                   size_t inputs_count, tensor_t *outputs[],
-                   size_t outputs_count) {}
+void mean_operator(const uint8_t model[], union_t builtin_options,
+                   const tensor_t *inputs[], size_t inputs_count,
+                   tensor_t *outputs[], size_t outputs_count) {}
+
+static float max(float x, float y) {
+  if (x > y) {
+    return x;
+  } else {
+    return y;
+  }
+}
+
+static float min(float x, float y) {
+  if (x < y) {
+    return x;
+  } else {
+    return y;
+  }
+}

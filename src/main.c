@@ -47,6 +47,10 @@ int main(void) {
   /* 计算 tensor 数量 */
   table_t schema = parse_i32(model, 0);
   tables_t subgraphs = visit_tables(model, schema, schema_subgraphs);
+  if (subgraphs.len != 1) {
+    log_fatal("only 1 subgraph supported in this demo!");
+    abort();
+  }
   size_t tensors_count = count_tensors(model, subgraphs);
 
   /* tensor 元信息 */
@@ -58,14 +62,26 @@ int main(void) {
   allocate_tensors(model, subgraphs, buffers, tensors, tensors_count);
 
   /* 设定输入张量 */
-  /* TODO: 使用更合理的方法找到输入和输出向量 */
-  const float input_0 = 1.3;
-  const float input_1 = 2.2;
-  memcpy(tensors[0].buffer, &input_0, sizeof(float));
-  memcpy(tensors[0].buffer + sizeof(float), &input_1, sizeof(float));
-  tensors[0].calculated = true;
-  log_info("input[0][0] = %f", input_0);
-  log_info("input[0][1] = %f", input_1);
+  table_t subgraph = tables_index(model, subgraphs, 0);
+  tables_t tensors_field = visit_tables(model, subgraph, subgraph_tensors);
+  array_i32_t inputs = visit_array_i32(model, subgraph, subgraph_inputs);
+  if (inputs.len != 1) {
+    log_fatal("only 1 input tensor supported in this demo!");
+    abort();
+  }
+  array_i32_t outputs = visit_array_i32(model, subgraph, subgraph_outputs);
+  if (outputs.len != 1) {
+    log_fatal("only 1 output tensor supported in this demo!");
+    abort();
+  }
+
+  /* 设置输入 tensor */
+  size_t input_index = array_i32_index(model, inputs, 0);
+  table_t input_tensor_field = tables_index(model, tensors_field, input_index);
+  size_t input_id = visit_u32(model, input_tensor_field, tensor_buffer);
+  tensor_t *input = find_tensor_by_id(tensors, tensors_count, input_id);
+  memset(input->buffer, 0, tensor_size_in(model, input->shape));
+  input->calculated = true;
 
   /* 计算循环 */
   tables_t operator_codes = visit_tables(model, schema, schema_operator_codes);
@@ -84,9 +100,13 @@ int main(void) {
   }
 
   /* 检查输出张量 */
-  /* TODO: 使用更合理的方法找到输入和输出向量 */
-  log_info("output[0] = %f", ((float *)tensors[3].buffer)[0]);
-  log_info("output[1] = %f", ((float *)tensors[3].buffer)[1]);
+  size_t output_index = array_i32_index(model, outputs, 0);
+  table_t output_tensor_field =
+      tables_index(model, tensors_field, output_index);
+  size_t output_id = visit_u32(model, output_tensor_field, tensor_buffer);
+  tensor_t *output = find_tensor_by_id(tensors, tensors_count, output_id);
+  log_info("output[0] = %f", ((float *)output->buffer)[0]);
+  log_info("output[1] = %f", ((float *)output->buffer)[1]);
 
   return 0;
 }

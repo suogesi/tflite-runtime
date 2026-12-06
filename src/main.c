@@ -1,5 +1,5 @@
-#include "debug_model.h"
 #include "log.h"
+#include "model.h"
 #include "operator.h"
 #include "struct/buffer.h"
 #include "struct/operator.h"
@@ -80,13 +80,7 @@ int main(void) {
   table_t input_tensor_field = tables_index(model, tensors_field, input_index);
   size_t input_id = visit_u32(model, input_tensor_field, tensor_buffer);
   tensor_t *input = find_tensor_by_id(tensors, tensors_count, input_id);
-  float input_example[1][4][4][2] = {{
-      {{0.1, 0.2}, {0.3, 0.4}, {0.5, 0.6}, {0.7, 0.8}},
-      {{0.1, 0.2}, {0.3, 0.4}, {0.5, 0.6}, {0.7, 0.8}},
-      {{0.1, 0.2}, {0.3, 0.4}, {0.5, 0.6}, {0.7, 0.8}},
-      {{0.1, 0.2}, {0.3, 0.4}, {0.5, 0.6}, {0.7, 0.8}},
-  }};
-  memcpy(input->buffer, &input_example, sizeof(input_example));
+  memset(input->buffer, 0, (1 * 144 * 144 * 3) * sizeof(float));
   input->calculated = true;
 
   /* 计算循环 */

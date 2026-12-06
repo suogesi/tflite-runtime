@@ -60,6 +60,8 @@ int main(void) {
   memcpy(tensors[0].buffer, &input_0, sizeof(float));
   memcpy(tensors[0].buffer + sizeof(float), &input_1, sizeof(float));
   tensors[0].calculated = true;
+  log_info("input[0][0] = %f", input_0);
+  log_info("input[0][1] = %f", input_1);
 
   /* 计算循环 */
   tables_t operator_codes = visit_tables(model, schema, schema_operator_codes);
@@ -76,6 +78,11 @@ int main(void) {
       }
     }
   }
+
+  /* 检查输出张量 */
+  /* TODO: 使用更合理的方法找到输入和输出向量 */
+  log_info("output[0] = %f", ((float *)tensors[3].buffer)[0]);
+  log_info("output[1] = %f", ((float *)tensors[3].buffer)[1]);
 
   return 0;
 }

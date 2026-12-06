@@ -20,13 +20,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define arena_size 1024
-
 static size_t count_tensors(const uint8_t model[], tables_t subgraphs);
 static void collect_tensors_metadata(const uint8_t model[], tables_t subgraphs,
                                      tensor_t out[], size_t tensors_count);
 static void allocate_tensors(const uint8_t model[], tables_t subgraphs,
-                             tables_t buffers, uint8_t arena[], tensor_t out[],
+                             tables_t buffers, tensor_t out[],
                              size_t tensors_count);
 static tensor_t *find_tensor_by_id(tensor_t tensors[], size_t tensors_count,
                                    size_t id);
@@ -37,9 +35,6 @@ static bool all_calculated(const tensor_t tensors[], size_t tensors_count);
 static size_t tensor_size_in(const uint8_t model[], array_i32_t shape);
 
 int main(void) {
-  /* 内存 */
-  uint8_t arena[arena_size] = {0};
-
   /* 计算 tensor 数量 */
   table_t schema = parse_i32(model, 0);
   tables_t subgraphs = visit_tables(model, schema, schema_subgraphs);
@@ -51,7 +46,7 @@ int main(void) {
 
   /* 为 tensor 分配空间 */
   tables_t buffers = visit_tables(model, schema, schema_buffers);
-  allocate_tensors(model, subgraphs, buffers, arena, tensors, tensors_count);
+  allocate_tensors(model, subgraphs, buffers, tensors, tensors_count);
 
   /* 设定输入张量 */
   /* TODO: 使用更合理的方法找到输入和输出向量 */
@@ -120,7 +115,7 @@ static void collect_tensors_metadata(const uint8_t model[], tables_t subgraphs,
 }
 
 static void allocate_tensors(const uint8_t model[], tables_t subgraphs,
-                             tables_t buffers, uint8_t arena[], tensor_t out[],
+                             tables_t buffers, tensor_t out[],
                              size_t tensors_count) {
   size_t used = 0;
   for (size_t i = 0; i < tensors_count; i++) {
@@ -135,12 +130,7 @@ static void allocate_tensors(const uint8_t model[], tables_t subgraphs,
     }
     out[i].calculated = false;
     size_t size = tensor_size_in(model, out[i].shape);
-    out[i].buffer = &arena[used];
-    used += size;
-    if (used > arena_size) {
-      log_fatal("out of memory!");
-      abort();
-    }
+    out[i].buffer = malloc(size);
   }
 }
 
